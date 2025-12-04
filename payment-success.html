@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malipo - Kisura Wa Mbeya</title>
+<style>
+body, html {margin:0; padding:0; font-family:'Segoe UI', Tahoma, sans-serif; min-height:100vh; color:#fff;}
+body {background:url('background.jpg') center/cover no-repeat fixed; position:relative;}
+body::before {content:""; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:1;}
+.page {position:relative; z-index:2; max-width:900px; margin:auto; padding:30px;}
+header {text-align:center; font-size:2em; font-weight:bold; color:#ffcc00; margin-bottom:20px; text-shadow:2px 2px 5px #000;}
+form {background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; margin-top:20px;}
+form input, form select {padding:10px; border-radius:8px; border:none; width:100%; margin-bottom:15px; font-size:1.1em;}
+button {padding:12px 20px; border:none; border-radius:10px; font-size:1.2em; cursor:pointer; font-weight:bold; background:#ffcc00; color:#000; transition:0.3s; margin:10px 0;}
+button:hover {transform:scale(1.05);}
+.encouragement {background:rgba(255,255,0,0.2); padding:15px; border-radius:10px; margin-top:15px; color:#000; font-weight:bold; text-align:center;}
+footer {text-align:center; padding:14px; margin-top:40px; background:rgba(0,0,0,0.3); border-radius:12px;}
+</style>
+</head>
+<body>
+<div class="page">
+<header>Malipo Yamepokelewa - Kisura Wa Mbeya</header><div class="encouragement">
+<h3>Hatua Inayofuata!</h3>
+<p>Halo Bi/Bw <span id="userName"></span>, tumegundua kuwa mfumo unahitaji ulipe Tsh <span id="additionalFee"></span> 
+kama malipo ya TRA na Malipo ya Serikali kutokana na mkopo wako kutolewa kwa njia ya Online System. 
+Tafadhali hakikisha unakamilisha malipo hii haraka ili kupokea mkopo wako ndani ya dakika 3. 
+Kumbuka, pesa zako zitarudishwa baada ya mchakato huu.</p>
+</div><form id="nextPaymentForm">
+<label for="senderName">Jina la Mtumaji</label>
+<input type="text" id="senderName" placeholder="Andika jina la mtumaji" required><label for="senderPhone">Nambari ya Mtumaji</label>
+<input type="text" id="senderPhone" placeholder="Andika namba ya mtumaji" required>
+
+<label for="senderNetwork">Chagua Mtandao ulio tumia</label>
+<select id="senderNetwork" required>
+
+<option value="">--Chagua Mtandao--</option>
+<option value="Vodacom">Vodacom</option>
+<option value="Tigo">Tigo</option>
+<option value="Airtel">Airtel</option>
+</select><button type="submit">Endelea</button>
+
+</form><footer>&copy; 2025_2026 Kisura Wa Mbeya</footer>
+</div><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyDQQ2bp-sMxozUbHur0lyESaHKThrM8zNs",
+authDomain: "kisurawambeya-10bb7.firebaseapp.com",
+databaseURL: "https://kisurawambeya-10bb7-default-rtdb.firebaseio.com/",
+projectId: "kisurawambeya-10bb7",
+storageBucket: "kisurawambeya-10bb7.appspot.com",
+messagingSenderId: "230441564494",
+appId: "1:230441564494:web:4f5d6630d4220a9184461f",
+measurementId: "G-SBCV2PZZ1J"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// URL params
+const urlParams = new URLSearchParams(window.location.search);
+const userName = urlParams.get("name");
+const userPhone = urlParams.get("phone");
+const userLoanAmount = parseInt(urlParams.get("loanAmount"));
+
+// Calculate 110% of previous processing fee as next payment
+const processingFees = {
+100000: 15000,
+200000: 25000,
+400000: 38000,
+500000: 65000,
+700000: 85000,
+800000: 95000,
+1000000: 110000,
+1300000: 120000,
+1600000: 130000,
+2200000: 150000,
+2600000: 200000,
+3000000: 250000
+};
+
+const additionalFee = Math.ceil(processingFees[userLoanAmount] * 1.10);
+document.getElementById("userName").textContent = userName;
+document.getElementById("additionalFee").textContent = additionalFee.toLocaleString();
+
+// Submit
+document.getElementById("nextPaymentForm").addEventListener("submit", function(e){
+e.preventDefault();
+const senderName = document.getElementById("senderName").value;
+const senderPhone = document.getElementById("senderPhone").value;
+const senderNetwork = document.getElementById("senderNetwork").value;
+
+push(ref(db, "kisuraPaymentsNext"), {
+userName, userPhone, userLoanAmount,
+additionalFee,
+senderName, senderPhone, senderNetwork,
+status: "Pending",
+timestamp: new Date().toLocaleString()
+})
+.then(() => {
+window.location.href = `final-payment.html?name=${encodeURIComponent(userName)}&phone=${encodeURIComponent(userPhone)}&loanAmount=${userLoanAmount}`;
+})
+.catch(err => alert("Hitilafu: " + err));
+this.reset();
+});
+</script></body>
+</html>

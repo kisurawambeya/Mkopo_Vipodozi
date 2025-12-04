@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Payment</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: url('background.jpg') no-repeat center center fixed;
+        background-size: cover;
+    }
+
+    .overlay {
+        background: rgba(255, 255, 255, 0.90);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    .container {
+        background: white;
+        width: 90%;
+        max-width: 430px;
+        margin: auto;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 0 25px rgba(0,0,0,0.15);
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        text-align: center;
+        color: #1a73e8;
+        margin-bottom: 10px;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .highlight {
+        background: #eaf3ff;
+        padding: 12px;
+        border-left: 4px solid #1a73e8;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .payment-box {
+        background: #fff4e6;
+        padding: 15px;
+        border-left: 4px solid #ff9d00;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    label {
+        font-weight: 600;
+        display: block;
+        margin-top: 12px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 11px;
+        margin-top: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        background: #f9f9f9;
+        font-size: 15px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 25px;
+        background: #1a73e8;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #0f5ec9;
+        transform: translateY(-1px);
+    }
+
+    #lastAmount {
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        color: #ff9d00;
+        margin-bottom: 10px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="overlay">
+
+    <div class="container">
+
+        <h2>MALIPO YA MWISHO</h2>
+
+        <div class="highlight">
+            <strong>Uthibitisho wa Mwisho Unahitajika!</strong><br>
+            Ili kuruhusu mkopo wako kutoka, ofisi kuu inahitaji kufanya  
+            <strong>Record Verification + Stamp Signature</strong>
+            kwa ajili ya kukamilisha maombi yako.
+        </div>
+
+        <div class="payment-box">
+            <strong>Baada ya malipo haya:</strong>
+            <ul style="padding-left:18px;">
+                <li>Kumbukumbu zako zitathibitishwa</li>
+                <li>Utawekewa Stamp Signature</li>
+                <li>Mkopo wako utatolewa <strong>ndani ya dakika 2 tu</strong></li>
+            </ul>
+            <strong>Hii ndicho kipengele cha mwisho cha malipo.</strong>
+        </div>
+
+        <h3 style="text-align:center; margin-top:10px;">Kiasi cha Mwisho Kulipia</h3>
+        <p id="lastAmount"></p>
+
+        <label>Jina la Mtumaji</label>
+        <input type="text" id="senderName" placeholder="Mfano: Neema John">
+
+        <label>Mtandao Uliotumia Kulipa</label>
+        <select id="networkUsed">
+            <option value="">Chagua Mtandao</option>
+            <option value="M-Pesa">M-Pesa</option>
+            <option value="Tigo Pesa">Tigo Pesa</option>
+            <option value="Airtel Money">Airtel Money</option>
+            <option value="Halopesa">Halopesa</option>
+        </select>
+
+        <label>Namba ya Muamala</label>
+        <input type="text" id="transactionCode" placeholder="Mfano: PEX45D78W">
+
+        <button onclick="submitFinal()">Thibitisha Malipo</button>
+    </div>
+
+</div>
+
+<script>
+    // Load final payment
+    const finalFee = localStorage.getItem("finalPaymentFee") || "0";
+    document.getElementById("lastAmount").textContent = "Tsh " + finalFee;
+
+    function submitFinal() {
+        let senderName = document.getElementById("senderName").value;
+        let network = document.getElementById("networkUsed").value;
+        let code = document.getElementById("transactionCode").value;
+
+        if (senderName === "" || network === "" || code === "") {
+            alert("Tafadhali jaza taarifa zako kikamilifu.");
+            return;
+        }
+
+        localStorage.setItem("fp_senderName", senderName);
+        localStorage.setItem("fp_network", network);
+        localStorage.setItem("fp_code", code);
+
+        window.location.href = "payment-success2.html";
+    }
+</script>
+
+</body>
+</html>
